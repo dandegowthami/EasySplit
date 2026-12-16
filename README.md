@@ -1,6 +1,6 @@
-# ExpenseSplit
+# EasySplit
 
-ExpenseSplit is a full-stack shared-expense app. Create groups, invite registered members by email, record equal or custom expense splits, view member balances, and record or follow suggested settlements.
+EasySplit is a full-stack shared-expense app. Create groups, invite registered members by email, record equal or custom expense splits, view member balances, and record or follow suggested settlements.
 
 All amounts are displayed in Indian rupees (INR). Existing numeric amounts are shown as rupees without conversion.
 
