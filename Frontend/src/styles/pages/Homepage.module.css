@@ -1,0 +1,174 @@
+.page {
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.navLinks {
+  display: flex;
+  gap: 12px;
+}
+
+.btnGhost {
+  padding: 9px 18px;
+  background: transparent;
+  border: none;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btnGhost:hover {
+  color: #1d6b52;
+}
+
+.btnSolid {
+  padding: 9px 18px;
+  background-color: #1d6b52;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btnSolid:hover {
+  background-color: #15523e;
+}
+
+.hero {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 100px 24px 60px;
+}
+
+.heroTitle {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #1e293b;
+  margin: 0 0 20px 0;
+  letter-spacing: -0.02em;
+}
+
+.heroHighlight {
+  color: #1d6b52;
+}
+
+.heroSubtitle {
+  font-size: 17px;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0 0 36px 0;
+}
+
+.heroActions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btnLarge {
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btnLargePrimary {
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  background-color: #1d6b52;
+  color: white;
+  border: none;
+}
+
+.btnLargePrimary:hover {
+  background-color: #15523e;
+}
+
+.btnLargeSecondary {
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  background-color: white;
+  color: #1e293b;
+  border: 1.5px solid #e2e8f0;
+}
+
+.btnLargeSecondary:hover {
+  border-color: #cbd5e1;
+}
+.featuresGrid {
+  max-width: 1000px;
+  margin: 40px auto 0;
+  padding: 0 24px 100px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.featureCard {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.featureIcon {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.featureTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+
+.featureText {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.55;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .featuresGrid {
+    grid-template-columns: 1fr;
+  }
+  .heroTitle {
+    font-size: 34px;
+  }
+  .nav {
+    padding: 20px 24px;
+  }
+}

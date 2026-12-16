@@ -1,0 +1,14 @@
+:root {
+  --color-primary: #1d6b52;
+  --color-primary-hover: #15523e;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 24px rgba(34, 55, 73, 0.06);
+}
