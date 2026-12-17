@@ -1,9 +1,10 @@
 # EasySplit
-
 EasySplit is a MERN application for tracking shared expenses with friends or
 roommates. It helps a group record who paid, calculate each person's share, see
 who owes whom, and keep a history of suggested settlements. Amounts are shown
 in Indian rupees (INR).
+EasySplit is a full-stack shared-expense app. Create groups, invite registered members by email, record equal or custom expense splits, view member balances, and record or follow suggested settlements.
+main
 
 **Public repository:** [github.com/dandegowthami/EasySplit](https://github.com/dandegowthami/EasySplit)
 
