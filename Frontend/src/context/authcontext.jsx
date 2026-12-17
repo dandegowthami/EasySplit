@@ -16,7 +16,6 @@ export function AuthProvider({ children }) {
         const response = await getCurrentUser();
         if (!cancelled) setUser(response.data.user);
       } catch {
-        localStorage.removeItem("accessToken");
         if (!cancelled) setUser(null);
       }
       if (!cancelled) setLoading(false);
@@ -33,25 +32,18 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const response = await api.post("/auth/login", { email, password });
-    localStorage.setItem("accessToken", response.data.accessToken);
     setUser(response.data.user);
     return response.data;
   };
 
   const register = async (name, email, password) => {
     const response = await api.post("/auth/register", { name, email, password });
-    localStorage.setItem("accessToken", response.data.accessToken);
     setUser(response.data.user);
     return response.data;
   };
 
   const logout = async () => {
-    try {
-      await api.post("/auth/logout");
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
-    localStorage.removeItem("accessToken");
+    await api.post("/auth/logout");
     setUser(null);
   };
 

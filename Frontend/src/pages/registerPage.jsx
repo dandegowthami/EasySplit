@@ -32,7 +32,7 @@ function RegisterPage() {
   return (
     <div className={styles.wrapper}>
       <div className={styles.brandPanel}>
-        <div className={styles.brandLogo}>ExpenseSplit</div>
+        <div className={styles.brandLogo}>EasySplit</div>
         <h1 className={styles.brandTitle}>Start splitting smarter, today.</h1>
         <p className={styles.brandSubtitle}>
           Create an account to start tracking group expenses and settling
@@ -52,6 +52,7 @@ function RegisterPage() {
                 id="register-name"
                 className={styles.input}
                 type="text"
+                autoComplete="name"
                 placeholder="Jane Doe"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -65,9 +66,12 @@ function RegisterPage() {
                 id="register-email"
                 className={styles.input}
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "register-error" : undefined}
                 required
               />
             </div>
@@ -79,15 +83,20 @@ function RegisterPage() {
                   id="register-password"
                   className={styles.input}
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   placeholder="At least 8 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "register-error" : undefined}
                   required
                   minLength={8}
                 />
                 <button
                   type="button"
                   className={styles.passwordToggle}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -95,7 +104,7 @@ function RegisterPage() {
               </div>
             </div>
 
-            {error && <div className={styles.errorBanner}>{error}</div>}
+            {error && <div id="register-error" className={styles.errorBanner} role="alert">{error}</div>}
 
             <button className={styles.btnPrimary} type="submit" disabled={loading}>
               {loading ? "Creating account..." : "Sign Up"}

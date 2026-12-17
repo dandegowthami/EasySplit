@@ -1,18 +1,17 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { generateAccessToken, generateRefreshToken } = require("../utils/generateTokens");
+const { getAccessCookieOptions, getRefreshCookieOptions } = require("../utils/authCookies");
+const { hashRefreshToken, rotateRefreshToken } = require("../utils/refreshTokens");
 
-const cookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-};
-
-const accessCookieOptions = {
-  ...cookieOptions,
-  maxAge: 15 * 60 * 1000,
-};
+const storeRefreshTokenHash = (userId, refreshToken) =>
+  User.updateOne(
+    { _id: userId },
+    {
+      $set: { refreshTokenHash: hashRefreshToken(refreshToken) },
+      $unset: { refreshToken: 1 },
+    }
+  );
 
 const register = async (req, res, next) => {
   try {
@@ -31,13 +30,11 @@ const register = async (req, res, next) => {
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
 
-    user.refreshToken = refreshToken;
-    await user.save();
+    await storeRefreshTokenHash(user._id, refreshToken);
 
-    res.cookie("refreshToken", refreshToken, cookieOptions);
-    res.cookie("accessToken", accessToken, accessCookieOptions);
+    res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
+    res.cookie("accessToken", accessToken, getAccessCookieOptions());
     res.status(201).json({
-      accessToken,
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
@@ -60,13 +57,11 @@ const login = async (req, res, next) => {
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
 
-    user.refreshToken = refreshToken;
-    await user.save();
+    await storeRefreshTokenHash(user._id, refreshToken);
 
-    res.cookie("refreshToken", refreshToken, cookieOptions);
-    res.cookie("accessToken", accessToken, accessCookieOptions);
+    res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
+    res.cookie("accessToken", accessToken, getAccessCookieOptions());
     res.status(200).json({
-      accessToken,
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
@@ -85,30 +80,35 @@ const refresh = async (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
 
-    const user = await User.findById(decoded.id).select("+refreshToken");
-    if (!user || user.refreshToken !== token) {
-      // The presented token is a valid, signed refresh token for this user
-      // but no longer matches what's on record - it was already rotated out.
-      // Treat this as theft/reuse and kill the current session too, forcing
-      // a fresh login instead of silently rejecting just this one request.
-      if (user) {
-        user.refreshToken = null;
-        await user.save();
-      }
-      const err = new Error("Invalid refresh token");
-      err.statusCode = 403;
+    const tokens = await rotateRefreshToken({
+      userId: decoded.id,
+      token,
+      issueTokens: (userId) => ({
+        accessToken: generateAccessToken(userId),
+        refreshToken: generateRefreshToken(userId),
+      }),
+      compareAndSwap: async ({ userId, previousHash, nextHash }) => {
+        const user = await User.findOneAndUpdate(
+          { _id: userId, refreshTokenHash: previousHash },
+          {
+            $set: { refreshTokenHash: nextHash },
+            $unset: { refreshToken: 1 },
+          },
+          { new: true, runValidators: true }
+        ).select("_id");
+        return Boolean(user);
+      },
+    });
+
+    if (!tokens) {
+      const err = new Error("Refresh token has already been rotated");
+      err.statusCode = 409;
       throw err;
     }
 
-    const newAccessToken = generateAccessToken(user._id);
-    const newRefreshToken = generateRefreshToken(user._id);
-
-    user.refreshToken = newRefreshToken;
-    await user.save();
-
-    res.cookie("refreshToken", newRefreshToken, cookieOptions);
-    res.cookie("accessToken", newAccessToken, accessCookieOptions);
-    res.status(200).json({ accessToken: newAccessToken });
+    res.cookie("refreshToken", tokens.refreshToken, getRefreshCookieOptions());
+    res.cookie("accessToken", tokens.accessToken, getAccessCookieOptions());
+    res.status(200).json({ message: "Session refreshed" });
   } catch (err) {
     err.statusCode = err.statusCode || 403;
     next(err);
@@ -119,10 +119,13 @@ const logout = async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken;
     if (token) {
-      await User.findOneAndUpdate({ refreshToken: token }, { refreshToken: null });
+      await User.findOneAndUpdate(
+        { refreshTokenHash: hashRefreshToken(token) },
+        { $unset: { refreshTokenHash: 1, refreshToken: 1 } }
+      );
     }
-    res.clearCookie("refreshToken", cookieOptions);
-    res.clearCookie("accessToken", accessCookieOptions);
+    res.clearCookie("refreshToken", getRefreshCookieOptions());
+    res.clearCookie("accessToken", getAccessCookieOptions());
     res.status(200).json({ message: "Logged out successfully" });
   } catch (err) {
     next(err);

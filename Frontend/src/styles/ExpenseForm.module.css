@@ -7,11 +7,11 @@
   color: #182230;
 }
 
-.title {
-  margin: 0;
-  color: #182230;
-  font-size: 19px;
-  font-weight: 750;
+.formIntro {
+  margin: -4px 0 0;
+  color: #6f7f8c;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .formGroup {
@@ -54,6 +54,16 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.splitEditor {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.splitEditorCustom {
+  align-items: start;
 }
 
 .form .splitMethod {
@@ -109,14 +119,19 @@
 }
 
 .customHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  gap: 5px;
+}
+
+.stepLabel {
+  color: #1d6b52;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .customHeader h4 {
-  margin: 0 0 4px;
+  margin: 0;
   color: #243746;
   font-size: 14px;
   font-weight: 750;
@@ -125,25 +140,9 @@
 .form .customHeader p {
   margin: 0;
   color: #788896;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.form .fillButton {
-  flex: 0 0 auto;
-  padding: 7px 10px;
-  border: 1px solid #c9ddd2;
-  border-radius: 7px;
-  background: #fff;
-  color: #1d6b52;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.form .fillButton:hover {
-  border-color: #1d6b52;
-  background: #f0f8f4;
+  max-width: 390px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .form .allocationSummary {
@@ -165,7 +164,7 @@
   display: grid;
   gap: 3px;
   color: #788896;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .form .allocationAmounts strong {
@@ -337,15 +336,21 @@
     padding: 12px;
   }
 
-  .customHeader {
-    flex-direction: column;
-  }
-
   .allocationAmounts {
     gap: 5px;
   }
 
   .allocationAmounts strong {
     font-size: 12px;
+  }
+}
+
+@media (min-width: 700px) {
+  .splitEditorCustom {
+    grid-template-columns: minmax(170px, 0.72fr) minmax(0, 1.28fr);
+  }
+
+  .splitEditorCustom .splitMethods {
+    grid-template-columns: 1fr;
   }
 }

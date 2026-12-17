@@ -95,13 +95,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 40px;
   background-color: #f8fafc;
 }
 
 .formContainer {
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
+  padding: 38px;
+  border: 1px solid #e5ebef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(25, 45, 59, 0.08);
 }
 
 .title {
@@ -147,6 +152,34 @@
   outline: none;
   border-color: #1d6b52;
   box-shadow: 0 0 0 3px rgba(29, 107, 82, 0.12);
+}
+
+.passwordWrapper {
+  position: relative;
+}
+
+.passwordWrapper .input {
+  padding-right: 68px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  padding: 5px 7px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  background: #f0f8f4;
+  color: #1d6b52;
 }
 
 .btnPrimary {
@@ -206,5 +239,16 @@
 @media (max-width: 860px) {
   .brandPanel {
     display: none;
+  }
+
+  .formPanel {
+    min-height: 100vh;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .formContainer {
+    padding: 28px 22px;
   }
 }
