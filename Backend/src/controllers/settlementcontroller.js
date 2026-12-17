@@ -1,6 +1,7 @@
 const Settlement = require("../models/settlement");
 const { getGroupFinancials } = require("../services/balanceService");
 const { toCents } = require("../services/expenseService");
+const { validateSettlementAmount } = require("../services/settlementService");
 
 const recordSettlement = async (req, res, next) => {
   try {
@@ -32,18 +33,11 @@ const recordSettlement = async (req, res, next) => {
     const { balances } = await getGroupFinancials(groupId);
     const payerBalanceCents = Math.round((balances[req.user.id] || 0) * 100);
     const recipientBalanceCents = Math.round((balances[recipientId] || 0) * 100);
-
-    if (payerBalanceCents >= 0 || recipientBalanceCents <= 0) {
-      const err = new Error("A settlement can only be recorded from a member who owes to one who is owed");
-      err.statusCode = 400;
-      throw err;
-    }
-
-    if (amountCents > Math.min(-payerBalanceCents, recipientBalanceCents)) {
-      const err = new Error("Settlement amount cannot exceed the amount owed to this member");
-      err.statusCode = 400;
-      throw err;
-    }
+    validateSettlementAmount({
+      senderBalanceCents: payerBalanceCents,
+      recipientBalanceCents,
+      amountCents,
+    });
 
     const settlement = await Settlement.create({
       group: groupId,

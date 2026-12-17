@@ -1,4 +1,13 @@
 const toCents = (amount, fieldName = "Amount") => {
+  if (
+    (typeof amount !== "number" && typeof amount !== "string") ||
+    (typeof amount === "string" && amount.trim() === "")
+  ) {
+    const error = new Error(`${fieldName} must be a valid amount with at most two decimal places`);
+    error.statusCode = 400;
+    throw error;
+  }
+
   const numericAmount = Number(amount);
   const cents = Math.round(numericAmount * 100);
 

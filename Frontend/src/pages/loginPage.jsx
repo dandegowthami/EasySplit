@@ -6,6 +6,7 @@ import styles from "../styles/pages/LoginPage.module.css";
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +31,7 @@ function LoginPage() {
   return (
     <div className={styles.wrapper}>
       <div className={styles.brandPanel}>
-        <div className={styles.brandLogo}>ExpenseSplit</div>
+        <div className={styles.brandLogo}>EasySplit</div>
         <h1 className={styles.brandTitle}>
           Split expenses fairly. Settle up instantly.
         </h1>
@@ -66,27 +67,44 @@ function LoginPage() {
                 id="login-email"
                 className={styles.input}
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "login-error" : undefined}
                 required
               />
             </div>
 
             <div className={styles.formGroup}>
               <label className={styles.fieldLabel} htmlFor="login-password">Password</label>
-              <input
-                id="login-password"
-                className={styles.input}
-                type="password"
-                placeholder="********"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className={styles.passwordWrapper}>
+                <input
+                  id="login-password"
+                  className={styles.input}
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "login-error" : undefined}
+                  required
+                />
+                <button
+                  type="button"
+                  className={styles.passwordToggle}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </div>
 
-            {error && <div className={styles.errorBanner}>{error}</div>}
+            {error && <div id="login-error" className={styles.errorBanner} role="alert">{error}</div>}
 
             <button className={styles.btnPrimary} type="submit" disabled={loading}>
               {loading ? "Logging in..." : "Log In"}

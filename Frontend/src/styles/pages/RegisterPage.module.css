@@ -58,13 +58,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 40px;
   background-color: #f8fafc;
 }
 
 .formContainer {
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
+  padding: 38px;
+  border: 1px solid #e5ebef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(25, 45, 59, 0.08);
 }
 
 .title {
@@ -111,6 +116,10 @@
 /* Password field with a toggle button inside it */
 .passwordWrapper {
   position: relative;
+}
+
+.passwordWrapper .input {
+  padding-right: 68px;
 }
 
 .passwordToggle {
@@ -184,5 +193,16 @@
 @media (max-width: 860px) {
   .brandPanel {
     display: none;
+  }
+
+  .formPanel {
+    min-height: 100vh;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .formContainer {
+    padding: 28px 22px;
   }
 }

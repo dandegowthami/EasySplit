@@ -34,21 +34,11 @@ function ExpenseForm({ groupMembers, onSubmit, loading, currentUserId }) {
     ? Math.min(100, Math.max(0, (allocatedCents / totalCents) * 100))
     : 0;
 
-  const fillEqualShares = () => {
-    const parsedAmount = Number(amount);
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || !groupMembers.length) {
-      setError("Enter an expense amount before filling shares.");
-      return;
+  const selectSplitType = (type) => {
+    setSplitType(type);
+    if (type === "custom" && customSplits.length === 0) {
+      setCustomSplits(groupMembers.map((member) => ({ user: member._id, share: "0.00" })));
     }
-
-    const amountCents = Math.round(parsedAmount * 100);
-    const baseShare = Math.floor(amountCents / groupMembers.length);
-    let remainingShareCents = amountCents % groupMembers.length;
-    setCustomSplits(groupMembers.map((member) => {
-      const shareCents = baseShare + (remainingShareCents > 0 ? 1 : 0);
-      remainingShareCents -= remainingShareCents > 0 ? 1 : 0;
-      return { user: member._id, share: (shareCents / 100).toFixed(2) };
-    }));
     setError("");
   };
 
@@ -96,8 +86,8 @@ function ExpenseForm({ groupMembers, onSubmit, loading, currentUserId }) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <h3 className={styles.title}>Add Expense</h3>
-      {error && <div className={styles.error}>{error}</div>}
+      <p className={styles.formIntro}>Add the total amount, then choose how it should be shared across the group.</p>
+      {error && <div className={styles.error} role="alert" aria-live="polite">{error}</div>}
 
       <div className={styles.formGroup}>
         <label htmlFor="description">Description</label>
@@ -145,90 +135,91 @@ function ExpenseForm({ groupMembers, onSubmit, loading, currentUserId }) {
         </select>
       </div>
 
-      <fieldset className={styles.formGroup}>
-        <legend className={styles.fieldLabel}>How should this be split?</legend>
-        <div className={styles.splitMethods}>
-          <label className={`${styles.splitMethod} ${splitType === "equal" ? styles.splitMethodActive : ""}`}>
-            <input
-              type="radio"
-              name="splitType"
-              value="equal"
-              checked={splitType === "equal"}
-              onChange={() => setSplitType("equal")}
-            />
-            <span>
-              <strong>Split equally</strong>
-              <small>Share the total across everyone</small>
-            </span>
-          </label>
-          <label className={`${styles.splitMethod} ${splitType === "custom" ? styles.splitMethodActive : ""}`}>
-            <input
-              type="radio"
-              name="splitType"
-              value="custom"
-              checked={splitType === "custom"}
-              onChange={() => setSplitType("custom")}
-            />
-            <span>
-              <strong>Custom amounts</strong>
-              <small>Set a different share for each person</small>
-            </span>
-          </label>
-        </div>
-      </fieldset>
-
-      {splitType === "custom" && (
-        <section className={styles.customPanel} aria-labelledby="custom-split-title">
-          <div className={styles.customHeader}>
-            <div>
-              <h4 id="custom-split-title">Custom split</h4>
-              <p>Enter each person’s share of the total.</p>
-            </div>
-            <button type="button" className={styles.fillButton} onClick={fillEqualShares}>
-              Start with equal shares
-            </button>
-          </div>
-
-          <div className={styles.allocationSummary} aria-live="polite">
-            <div className={styles.allocationAmounts}>
-              <span>Total <strong>{formatCurrency(totalCents / 100)}</strong></span>
-              <span>Assigned <strong>{formatCurrency(allocatedCents / 100)}</strong></span>
-              <span className={remainingCents < 0 ? styles.overAmount : ""}>
-                {remainingCents < 0 ? "Over by" : "Remaining"}
-                <strong>{formatCurrency(Math.abs(remainingCents) / 100)}</strong>
-              </span>
-            </div>
-            <div
-              className={styles.progressTrack}
-              role="progressbar"
-              aria-label="Custom split amount assigned"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(allocationProgress)}
-            >
-              <span
-                className={`${styles.progressFill} ${remainingCents < 0 ? styles.progressOver : ""}`}
-                style={{ width: `${allocationProgress}%` }}
+      <div className={`${styles.splitEditor} ${splitType === "custom" ? styles.splitEditorCustom : ""}`}>
+        <fieldset className={styles.formGroup}>
+          <legend className={styles.fieldLabel}>How should this be split?</legend>
+          <div className={styles.splitMethods}>
+            <label className={`${styles.splitMethod} ${splitType === "equal" ? styles.splitMethodActive : ""}`}>
+              <input
+                type="radio"
+                name="splitType"
+                value="equal"
+                checked={splitType === "equal"}
+                onChange={() => selectSplitType("equal")}
               />
-            </div>
-            <p className={sharesBalanced ? styles.balancedMessage : styles.allocationHint}>
-              {sharesBalanced
-                ? "Perfect — shares match the total."
-                : totalCents <= 0
-                  ? "Enter the total amount to calculate what remains."
-                  : !allSharesValid
-                    ? "Add a valid amount for every member."
-                    : remainingCents > 0
-                      ? `${formatCurrency(remainingCents / 100)} left to assign.`
-                      : `${formatCurrency(Math.abs(remainingCents) / 100)} over the total.`}
-            </p>
+              <span>
+                <strong>Split equally</strong>
+                <small>Divide evenly; leftover paise are shared fairly</small>
+              </span>
+            </label>
+            <label className={`${styles.splitMethod} ${splitType === "custom" ? styles.splitMethodActive : ""}`}>
+              <input
+                type="radio"
+                name="splitType"
+                value="custom"
+                checked={splitType === "custom"}
+                onChange={() => selectSplitType("custom")}
+              />
+              <span>
+                <strong>Custom amounts</strong>
+                <small>Enter the exact amount each person owes</small>
+              </span>
+            </label>
           </div>
+        </fieldset>
 
-          <div className={styles.shareList}>
-            {groupMembers.map((member) => {
-              const share = shares.find((item) => item.user === member._id);
-              return (
-                <label className={styles.shareRow} key={member._id}>
+        {splitType === "custom" && (
+          <section className={styles.customPanel} aria-labelledby="custom-split-title">
+            <div className={styles.customHeader}>
+              <span className={styles.stepLabel}>CUSTOM SPLIT</span>
+              <h4 id="custom-split-title">Enter each person’s share</h4>
+              <p id="custom-split-instructions">
+                Amounts are in rupees. Keep ₹0.00 for anyone not sharing this expense.
+                Shares assigned must equal the expense total.
+              </p>
+            </div>
+
+            <div className={styles.allocationSummary} aria-live="polite">
+              <div className={styles.allocationAmounts}>
+                <span>Expense total <strong>{formatCurrency(totalCents / 100)}</strong></span>
+                <span>Shares assigned <strong>{formatCurrency(allocatedCents / 100)}</strong></span>
+                <span className={remainingCents < 0 ? styles.overAmount : ""}>
+                  {remainingCents < 0 ? "Over by" : "Still to assign"}
+                  <strong>{formatCurrency(Math.abs(remainingCents) / 100)}</strong>
+                </span>
+              </div>
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-label="Custom split amount assigned"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(allocationProgress)}
+                aria-valuetext={`${formatCurrency(allocatedCents / 100)} assigned of ${formatCurrency(totalCents / 100)}`}
+              >
+                <span
+                  className={`${styles.progressFill} ${remainingCents < 0 ? styles.progressOver : ""}`}
+                  style={{ width: `${allocationProgress}%` }}
+                />
+              </div>
+              <p className={sharesBalanced ? styles.balancedMessage : styles.allocationHint}>
+                {sharesBalanced
+                  ? "Shares match the expense total."
+                  : totalCents <= 0
+                  ? "Enter the total amount above to see what remains."
+                  : !allSharesValid
+                    ? "Enter a valid amount for each person."
+                    : remainingCents > 0
+                      ? `${formatCurrency(remainingCents / 100)} still needs to be assigned.`
+                      : `${formatCurrency(Math.abs(remainingCents) / 100)} is over the expense total.`}
+              </p>
+            </div>
+
+            <div className={styles.shareList}>
+              {groupMembers.map((member) => {
+                const share = shares.find((item) => item.user === member._id);
+                return (
+                  <label className={styles.shareRow} key={member._id}>
                   <span className={styles.memberIdentity}>
                     <span className={styles.memberAvatar} aria-hidden="true">
                       {member.name?.[0]?.toUpperCase() || "?"}
@@ -246,6 +237,7 @@ function ExpenseForm({ groupMembers, onSubmit, loading, currentUserId }) {
                       step="0.01"
                       inputMode="decimal"
                       aria-label={`${member.name}'s share in rupees`}
+                      aria-describedby="custom-split-instructions"
                       placeholder="0.00"
                       value={share?.rawShare ?? ""}
                       onChange={(event) => {
@@ -257,12 +249,13 @@ function ExpenseForm({ groupMembers, onSubmit, loading, currentUserId }) {
                       }}
                     />
                   </span>
-                </label>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
 
       <button type="submit" className={styles.submitBtn} disabled={loading}>
         {loading ? "Adding..." : "Add Expense"}

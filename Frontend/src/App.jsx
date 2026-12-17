@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, Link } from "react-router-dom";
 import { useAuth } from "./context/authcontext";
 import LoginPage from "./pages/loginPage";
 import HomePage from "./pages/homePage";
@@ -7,6 +7,18 @@ import DashboardPage from "./pages/dashboardPage";
 import GroupsPage from "./pages/groupPage";
 import GroupDetailPage from "./pages/groupDetailPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+
+function NotFoundPage({ isAuthenticated }) {
+  return (
+    <main className="notFoundPage">
+      <div>
+        <h1>Page not found</h1>
+        <p>The page you’re looking for may have moved or the address may be incorrect.</p>
+        <Link to={isAuthenticated ? "/dashboard" : "/"}>{isAuthenticated ? "Go to dashboard" : "Return home"}</Link>
+      </div>
+    </main>
+  );
+}
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -44,7 +56,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage isAuthenticated={Boolean(user)} />} />
     </Routes>
   );
 }

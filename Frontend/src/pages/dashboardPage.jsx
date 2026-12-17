@@ -62,8 +62,8 @@ function DashboardPage() {
     try {
       await logout();
       navigate("/");
-    } catch (error) {
-      console.error("Logout failed:", error);
+    } catch {
+      setErrorMessage("Unable to log out. Please check your connection and try again.");
     }
   };
 
@@ -81,9 +81,9 @@ function DashboardPage() {
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
-        <div className={styles.logo}>ExpenseSplit</div>
+        <div className={styles.logo}>EasySplit</div>
 
-        <Link to="/dashboard" className={`${styles.navItem} ${styles.navItemActive}`}>
+        <Link to="/dashboard" className={`${styles.navItem} ${styles.navItemActive}`} aria-current="page">
           Dashboard
         </Link>
         <Link to="/groups" className={styles.navItem}>
@@ -98,7 +98,7 @@ function DashboardPage() {
               <div className={styles.userEmail}>{user.email}</div>
             </div>
           </div>
-          <button className={styles.btnLogout} onClick={handleLogout}>
+          <button type="button" className={styles.btnLogout} onClick={handleLogout}>
             Log Out
           </button>
         </div>
@@ -111,7 +111,7 @@ function DashboardPage() {
           </h2>
           <p className={styles.pageSubtitle}>Here's your expense overview</p>
         </div>
-        {errorMessage && <p role="alert">{errorMessage}</p>}
+        {errorMessage && <p className={styles.errorBanner} role="alert">{errorMessage}</p>}
 
         <div className={styles.statsRow}>
           <div className={styles.statCard}>
@@ -135,7 +135,7 @@ function DashboardPage() {
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>Your Groups</h3>
           {loading ? (
-            <p>Loading...</p>
+            <p className={styles.loadingState} role="status">Loading your groups…</p>
           ) : groups.length > 0 ? (
             <div className={styles.groupsList}>
               {groups.map((group) => (

@@ -3,6 +3,8 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
+const { getErrorStatus } = require("./utils/errorStatus");
+const { verifyRequestOrigin } = require("./middlewares/verifyRequestOrigin");
 
 const app = express();
 
@@ -16,6 +18,7 @@ app.use(
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use(express.json());
 app.use(cookieParser());
+app.use(verifyRequestOrigin);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
@@ -40,10 +43,7 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
 
-  const statusCode =
-    err.statusCode ||
-    (err.name === "ValidationError" || err.name === "CastError" ? 400 : 0) ||
-    (err.code === 11000 ? 409 : 500);
+  const statusCode = getErrorStatus(err);
   if (statusCode >= 500) console.error(err.stack || err);
   res.status(statusCode).json({
     message:

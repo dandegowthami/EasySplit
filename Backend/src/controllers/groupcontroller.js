@@ -2,6 +2,7 @@ const Group=require("../models/group");
 const User=require("../models/User");
 const Expense=require("../models/expense");
 const Settlement=require("../models/settlement");
+const { deleteGroupAndHistory } = require("../services/groupCleanupService");
 
 const createGroup=async (req,res,next)=>{
     try{
@@ -154,11 +155,7 @@ const deleteGroup = async (req, res, next) => {
             err.statusCode = 403;
             throw err;
         }
-        await Promise.all([
-            Expense.deleteMany({ group: group._id }),
-            Settlement.deleteMany({ group: group._id }),
-        ]);
-        await group.deleteOne();
+        await deleteGroupAndHistory(group);
         res.status(204).send();
     } catch (err) {
         next(err);

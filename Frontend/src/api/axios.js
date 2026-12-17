@@ -5,14 +5,6 @@ const api = axios.create({
   withCredentials: true,
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 let refreshPromise = null;
 
 api.interceptors.response.use(
@@ -32,13 +24,13 @@ api.interceptors.response.use(
             refreshPromise = null;
           });
         }
-        const { data } = await refreshPromise;
-        localStorage.setItem("accessToken", data.accessToken);
-        config.headers.Authorization = `Bearer ${data.accessToken}`;
+        await refreshPromise;
         return api(config);
       } catch (refreshError) {
-        localStorage.removeItem("accessToken");
-        window.dispatchEvent(new Event("auth:expired"));
+        if (refreshError.response?.status === 409) return api(config);
+        if ([401, 403].includes(refreshError.response?.status)) {
+          window.dispatchEvent(new Event("auth:expired"));
+        }
         return Promise.reject(refreshError);
       }
     }

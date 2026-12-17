@@ -18,6 +18,17 @@ test("equal splits distribute remainder cents without losing value", () => {
   assert.equal(splits.reduce((sum, split) => sum + Math.round(split.share * 100), 0), 1000);
 });
 
+test("equal split of 100 among three members distributes the remaining cent", () => {
+  const splits = createExpenseSplits({
+    amount: 100,
+    splitType: "equal",
+    memberIds: ["a", "b", "c"],
+  });
+
+  assert.deepEqual(splits.map(({ share }) => share), [33.34, 33.33, 33.33]);
+  assert.equal(splits.reduce((sum, { share }) => sum + Math.round(share * 100), 0), 10000);
+});
+
 test("custom splits reject duplicates and totals that differ by one cent", () => {
   assert.throws(
     () => createExpenseSplits({
@@ -37,6 +48,37 @@ test("custom splits reject duplicates and totals that differ by one cent", () =>
     }),
     { statusCode: 400, message: "Custom split shares must add up to the total amount" }
   );
+});
+
+test("custom splits reject malformed entries, empty shares, negative values, and excessive precision", () => {
+  const invalidSplits = [
+    [null],
+    [{ user: "a" }],
+    [{ user: "a", share: "" }],
+    [{ user: "a", share: -1 }],
+    [{ user: "a", share: 1.001 }],
+    [{ user: "not-a-member", share: 10 }],
+  ];
+
+  for (const customSplits of invalidSplits) {
+    assert.throws(
+      () => createExpenseSplits({
+        amount: 10,
+        splitType: "custom",
+        customSplits,
+        memberIds: ["a", "b"],
+      }),
+      { statusCode: 400 }
+    );
+  }
+});
+
+test("expense schema persists the selected split type", () => {
+  const Expense = require("../src/models/expense");
+  const splitTypePath = Expense.schema.path("splitType");
+
+  assert.ok(splitTypePath);
+  assert.deepEqual(splitTypePath.enumValues, ["equal", "custom"]);
 });
 
 test("balances use integer cents and settlements reduce the outstanding debt", () => {
@@ -86,4 +128,13 @@ test("expense amounts with more than two decimal places are rejected", () => {
     () => createExpenseSplits({ amount: 1.005, splitType: "equal", memberIds: ["a"] }),
     { statusCode: 400 }
   );
+});
+
+test("invalid empty and non-numeric amount values are rejected", () => {
+  for (const amount of ["", "  ", null, undefined, true, "not-a-number"]) {
+    assert.throws(
+      () => createExpenseSplits({ amount, splitType: "equal", memberIds: ["a"] }),
+      { statusCode: 400 }
+    );
+  }
 });

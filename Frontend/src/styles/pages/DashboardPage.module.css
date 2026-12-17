@@ -139,6 +139,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 22px;
+  box-shadow: 0 8px 24px rgba(34, 55, 73, 0.035);
 }
 
 .statLabel {
@@ -272,4 +273,44 @@
 
 .link:hover {
   text-decoration: underline;
+}
+
+.groupCard {
+  box-shadow: 0 8px 24px rgba(34, 55, 73, 0.035);
+}
+
+.groupCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(34, 55, 73, 0.08);
+}
+
+.errorBanner {
+  padding: 12px 14px;
+  border: 1px solid #f3c9c4;
+  border-radius: 8px;
+  background: #fff4f2;
+  color: #b83d30;
+  font-size: 13px;
+}
+
+.loadingState {
+  color: #718392;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .main {
+    padding: 20px 16px;
+  }
+
+  .statsRow {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .settlementCard {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
 }

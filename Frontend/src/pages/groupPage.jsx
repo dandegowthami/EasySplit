@@ -93,17 +93,18 @@ function GroupsPage() {
   const handleLogout = async () => {
     try {
       await logout();
-    } finally {
       navigate("/login");
+    } catch {
+      setError("Unable to log out. Please check your connection and try again.");
     }
   };
 
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
-        <Link to="/dashboard" className={styles.logo}>ExpenseSplit</Link>
+        <Link to="/dashboard" className={styles.logo}>EasySplit</Link>
         <Link to="/dashboard" className={styles.navItem}>Dashboard</Link>
-        <Link to="/groups" className={`${styles.navItem} ${styles.navItemActive}`}>Groups</Link>
+        <Link to="/groups" className={`${styles.navItem} ${styles.navItemActive}`} aria-current="page">Groups</Link>
         <div className={styles.sidebarFooter}>
           <span className={styles.userName}>{user?.name}</span>
           <span className={styles.userEmail}>{user?.email}</span>
@@ -122,12 +123,13 @@ function GroupsPage() {
 
       <div className={styles.createCard}>
         <div className={styles.createIcon}>➕</div>
-        <div style={{ flex: 1 }}>
+        <div className={styles.createContent}>
           <form className={styles.createForm} onSubmit={handleCreateGroup}>
             <input
               className={styles.createInput}
               type="text"
               placeholder="Name a new group, e.g. Goa Trip"
+              aria-label="New group name"
               value={newGroupName}
               onChange={(e) => setNewGroupName(e.target.value)}
               required
@@ -136,14 +138,14 @@ function GroupsPage() {
               {creating ? "Creating..." : "Create Group"}
             </button>
           </form>
-          {error && <p className={styles.errorText}>{error}</p>}
+          {error && <p className={styles.errorText} role="alert">{error}</p>}
         </div>
       </div>
 
       <h3 className={styles.sectionTitle}>All Groups</h3>
 
       {loading ? (
-        <p className={styles.loadingText}>Loading groups...</p>
+        <p className={styles.loadingText} role="status">Loading groups...</p>
       ) : loadError ? (
         <p className={styles.errorText} role="alert">{loadError}</p>
       ) : groups.length === 0 ? (
@@ -163,7 +165,7 @@ function GroupsPage() {
               <div key={group._id} className={styles.groupCard}>
                 <Link to={`/groups/${group._id}`} className={styles.groupCardTop}>
                   <div className={styles.groupIcon}>
-                    {group.name[0].toUpperCase()}
+                    {group.name?.[0]?.toUpperCase() || "G"}
                   </div>
                   <div>
                     <p className={styles.groupName}>{group.name}</p>
@@ -178,7 +180,7 @@ function GroupsPage() {
                   {group.members.map((member) => (
                     <span key={member._id} className={styles.memberChip}>
                       <span className={styles.memberChipAvatar}>
-                        {member.name[0].toUpperCase()}
+                        {member.name?.[0]?.toUpperCase() || "?"}
                       </span>
                       {member.name}
                       {isCreator &&
@@ -186,7 +188,7 @@ function GroupsPage() {
                           <button
                             type="button"
                             className={styles.memberRemoveBtn}
-                            title="Remove member"
+                            aria-label={`Remove ${member.name} from ${group.name}`}
                             onClick={() => handleRemoveMember(group._id, member._id)}
                           >
                             ×
@@ -207,6 +209,7 @@ function GroupsPage() {
                           className={styles.addMemberInput}
                           type="email"
                           placeholder="friend@example.com"
+                          aria-label={`Email address to add to ${group.name}`}
                           value={memberEmail}
                           onChange={(e) => setMemberEmail(e.target.value)}
                           autoFocus
@@ -244,7 +247,7 @@ function GroupsPage() {
                       </button>
                     )}
                     {isAddFormOpen && memberError && (
-                      <p className={styles.errorText}>{memberError}</p>
+                      <p className={styles.errorText} role="alert">{memberError}</p>
                     )}
                   </div>
                 )}
