@@ -63,20 +63,6 @@ against the configured frontend origin.
 | Expenses | `GET /api/expenses/user`, `GET /api/expenses/:groupId`, `POST /api/expenses/:groupId`, `GET /api/expenses/:groupId/balances`, `GET /api/expenses/:groupId/settlements`, `DELETE /api/expenses/:expenseId` |
 | Settlements | `GET /api/settlements/user`, `GET /api/settlements/:groupId`, `POST /api/settlements/:groupId` |
 
-## Screenshots
-
-### Home page
-
-![EasySplit home page](docs/screenshots/homepage.png)
-
-### Sign in
-
-![EasySplit sign-in page](docs/screenshots/login.png)
-
-### Create an account
-
-![EasySplit registration page](docs/screenshots/register.png)
-
 ## Setup and run locally
 
 ### Prerequisites
@@ -190,6 +176,3 @@ verification performed against the resulting code and tests:
 ## Submission
 
 - **GitHub repository:** [https://github.com/dandegowthami/EasySplit](https://github.com/dandegowthami/EasySplit)
-- **Screenshots:** [Home page](docs/screenshots/homepage.png),
-  [sign in](docs/screenshots/login.png), and
-  [registration](docs/screenshots/register.png).
